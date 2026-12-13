@@ -13,8 +13,7 @@
 
 </div>
 
-Tres herramientas que he hecho para saber qué pasa en mi PC: cuánto gasta, con quién se conecta y a cuántos FPS va. Las tres pueden enseñarlo también en el móvil.
-
+Herramientas que he hecho para saber qué pasa en mi PC
 ---
 
 ## Vatio
