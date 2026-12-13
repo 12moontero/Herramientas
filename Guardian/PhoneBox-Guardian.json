@@ -1,0 +1,24 @@
+{
+ "phonebox": "pages",
+ "version": 1,
+ "pages": [
+  {
+   "title": "Guardian",
+   "icon": "\ud83d\udee1",
+   "widgets": [
+    {
+     "type": "html",
+     "x": 0,
+     "y": 0,
+     "w": 12,
+     "h": 6,
+     "options": {
+      "html": "<style>\nbody{margin:0;color:#fff;font-family:system-ui,sans-serif}\n#v{height:100vh;box-sizing:border-box;padding:4vmin;display:grid;grid-template-columns:1fr 1.3fr;gap:4vmin}\n.c{background:#ffffff10;border-radius:5vmin;padding:4vmin;overflow:hidden;transition:background .6s}\n#t{font-size:9vmin;font-weight:800;letter-spacing:-.03em;margin:2vmin 0}\nsmall{opacity:.65;font-size:3.8vmin}\n.n{display:flex;justify-content:space-between;font-size:4.6vmin;padding:1.2vmin 0}\n.a{display:flex;gap:3vmin;align-items:center;padding:2.4vmin 0;border-bottom:1px solid #ffffff18;font-size:4.6vmin}\n.a i{width:2.6vmin;height:2.6vmin;border-radius:50%;flex:none}\n</style>\n<div id=\"v\"><div class=\"c\" id=\"s\"><small>Guardian</small><div id=\"t\">Sin se\u00f1al</div><small id=\"p\">Abre Guardian en el PC</small><div id=\"k\"></div></div><div class=\"c\"><small>Avisos</small><div id=\"l\"></div></div></div>\n<script>\nvar $=function(i){return document.getElementById(i)};\nfunction el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}\nphonebox.on('push',function(all){\n  var v=all&&all.guardian;if(v&&v.data)v=v.data;if(v&&v.value)v=v.value;\n  $('k').textContent='';$('l').textContent='';\n  if(!v||v.conexiones===undefined){$('t').textContent='Sin se\u00f1al';$('p').textContent='Abre Guardian en el PC';$('s').style.background='';return}\n  var mal=v.rojas>0,duda=v.ambar>0;\n  $('t').textContent=mal?'Alerta':duda?'Vigilando':'Tranquilo';\n  $('s').style.background=mal?'#ff453a55':duda?'#ff9f0a33':'#30d15830';\n  $('p').textContent=v.pantalla?'Control de pantalla abierto: '+v.pantalla:'Sin control remoto conocido';\n  [['Conexiones',v.conexiones],['Puertos abiertos',v.puertos],['Rastreadores',v.rastreadores]].forEach(function(x){var r=el('div','n');r.append(el('span',null,x[0]),el('b',null,x[1]));$('k').append(r)});\n  var a=[].concat(v.avisos||[]);\n  if(!a.length)$('l').append(el('div','a','Nada que revisar'));\n  a.forEach(function(x){var r=el('div','a'),i=el('i'),d=el('div');i.style.background=x.n>1?'#ff453a':'#ff9f0a';d.append(el('b',null,x.p),el('br'),el('small',null,x.m));r.append(i,d);$('l').append(r)});\n});\n</script>\n",
+      "url": "",
+      "transparent": true
+     }
+    }
+   ]
+  }
+ ]
+}

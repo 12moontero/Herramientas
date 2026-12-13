@@ -1,0 +1,24 @@
+{
+ "phonebox": "pages",
+ "version": 1,
+ "pages": [
+  {
+   "title": "Vatio",
+   "icon": "\u26a1",
+   "widgets": [
+    {
+     "type": "html",
+     "x": 0,
+     "y": 0,
+     "w": 12,
+     "h": 6,
+     "options": {
+      "html": "<style>\nbody{margin:0;color:#fff;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}\n#v{height:100vh;box-sizing:border-box;padding:3vmin;display:flex;flex-direction:column;justify-content:center;gap:3vmin;text-align:center}\n#e{font-size:22vmin;font-weight:800;letter-spacing:-.04em;background:linear-gradient(100deg,#0a84ff,#bf5af2,#ff375f,#0a84ff);background-size:300%;-webkit-background-clip:text;color:transparent;animation:s 7s linear infinite}\n@keyframes s{to{background-position:-300%}}\nsmall{display:block;opacity:.65;font-size:4.5vmin}\n#b{height:3vmin;border-radius:9px;background:#ffffff1c;overflow:hidden}#b i{display:block;height:100%;width:0;transition:width 1s}\n#r{display:grid;grid-template-columns:repeat(3,1fr);gap:2vmin}#r div{background:#ffffff14;border-radius:4vmin;padding:3vmin;font-size:6.5vmin;font-weight:700}\n</style>\n<div id=\"v\"><div><small>Hoy llevas</small><div id=\"e\">\u2013</div><small id=\"s\">Esperando a Vatio en el PC\u2026</small></div><div id=\"b\"><i></i></div><div id=\"r\"></div></div>\n<script>\nvar $=function(i){return document.getElementById(i)};\nfunction money(n){return n<1?(n*100).toFixed(1).replace('.',',')+' c\u00e9nt.':n.toFixed(2).replace('.',',')+' \u20ac'}\nphonebox.on('push',function(all){\n  var v=all&&all.vatio;if(v&&v.data)v=v.data;if(v&&v.value)v=v.value;\n  if(!v||v.hoy===undefined){$('e').textContent='\u2013';$('s').textContent='Vatio no est\u00e1 enviando datos';return}\n  $('e').textContent=money(v.hoy);$('s').textContent=v.wh+' Wh, ahora '+v.w+' W';\n  var p=v.meta?v.hoy/v.meta*100:0,i=$('b').firstChild;i.style.width=Math.min(100,p)+'%';i.style.background=p<70?'#30d158':p<100?'#ff9f0a':'#ff453a';\n  $('r').innerHTML=[['Semana',v.semana],['Mes',v.mes],['A\u00f1o',v.anio]].map(function(x){return '<div><small>'+x[0]+'</small>'+money(x[1])+'</div>'}).join('');\n});\n</script>\n",
+      "url": "",
+      "transparent": true
+     }
+    }
+   ]
+  }
+ ]
+}

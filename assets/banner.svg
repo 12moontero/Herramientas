@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260">
+<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#0a84ff"/><stop offset=".5" stop-color="#bf5af2"/><stop offset="1" stop-color="#ff375f"/></linearGradient><filter id="f" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="50"/></filter><clipPath id="c"><rect width="900" height="260" rx="32"/></clipPath></defs>
+<style>circle{animation:m 9s ease-in-out infinite alternate}circle+circle{animation-delay:-4s}@keyframes m{to{transform:translate(120px,30px)}}text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;text-anchor:middle}</style>
+<g clip-path="url(#c)"><rect width="900" height="260" fill="#07070c"/><g filter="url(#f)" opacity=".55"><circle cx="180" cy="40" r="110" fill="#0a84ff"/><circle cx="620" cy="230" r="120" fill="#bf5af2"/></g>
+<text x="450" y="132" font-size="66" font-weight="800" letter-spacing="-2" fill="url(#g)">Panel de PC</text>
+<text x="450" y="178" font-size="22" fill="#f5f5f7">Consumo, seguridad y FPS, en tu PC y en tu móvil</text>
+<text x="450" y="222" font-size="14" fill="#98989d">David Montero Feito</text></g></svg>

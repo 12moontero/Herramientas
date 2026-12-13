@@ -1,0 +1,142 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vatio</title>
+<style>
+:root{color-scheme:light;--bg:#eef1f7;--ink:#1d1d1f;--mute:#63636b;--glass:#ffffff80;--edge:#ffffffd0;--tile:#7882a018;--ease:cubic-bezier(.22,1.15,.36,1)}
+:root.dark{color-scheme:dark;--bg:#07070c;--ink:#f5f5f7;--mute:#a1a1aa;--glass:#2a2a3670;--edge:#ffffff30;--tile:#ffffff12}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px -apple-system,"Segoe UI Variable Display","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;transition:background .5s,color .5s}
+body>i{position:fixed;width:48vmax;height:48vmax;border-radius:50%;filter:blur(90px);opacity:.38;animation:float 18s ease-in-out infinite alternate;pointer-events:none}
+body>i:nth-of-type(1){background:#0a84ff;left:-12vmax;top:-18vmax}body>i:nth-of-type(2){background:#bf5af2;right:-14vmax;top:8vmax;animation-delay:-6s}body>i:nth-of-type(3){background:#30d158;left:25vw;bottom:-32vmax;animation-delay:-11s}
+@keyframes float{to{transform:translate(9vmax,6vmax) scale(1.2)}}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+.glass,.glow{position:relative;background:var(--glass);border:1px solid var(--edge)}
+.glass{backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 24px 60px #0003,inset 0 1px 0 var(--edge)}
+.glow{background:var(--tile);border-color:transparent;border-radius:18px;transition:transform .35s var(--ease),box-shadow .35s,border-color .3s}
+.glow:hover{transform:translateY(-3px) scale(1.03);border-color:var(--edge);box-shadow:0 8px 22px #0002;z-index:2}
+#full{position:fixed;left:50%;top:14px;translate:-50%;padding:8px 30px;border-radius:14px;z-index:5}
+#stage{position:absolute;inset:66px 0 130px}
+.card{position:absolute;top:0;bottom:0;left:50%;width:min(800px,68vw);margin-left:calc(min(800px,68vw)/-2);border-radius:40px;transition:transform .75s var(--ease),opacity .5s,width .6s var(--ease),margin .6s var(--ease)}
+.card>div{height:100%;overflow:auto;padding:26px;scrollbar-width:none}
+.card[data-p="0"]{z-index:3}.card[data-p="-1"]{transform:translateX(-96%) scale(.66) rotateY(14deg);opacity:.75;cursor:pointer;z-index:1}.card[data-p="1"]{transform:translateX(96%) scale(.66) rotateY(-14deg);opacity:.75;cursor:pointer;z-index:1}
+.card[data-p="0"]>div>*{animation:in .6s var(--ease) backwards}.card[data-p="0"]>div>:nth-child(2){animation-delay:.08s}.card[data-p="0"]>div>:nth-child(3){animation-delay:.16s}.card[data-p="0"]>div>:nth-child(4){animation-delay:.24s}
+@keyframes in{from{opacity:0;transform:translateY(22px) scale(.96)}}
+.full .card[data-p="0"]{width:96vw;margin-left:-48vw}.full .card:not([data-p="0"]){opacity:0;pointer-events:none}
+h2{font-size:22px;margin-bottom:14px}.mute{color:var(--mute);font-size:13px}
+.hero{text-align:center;margin:4px 0 16px}.hero b{display:inline-block;font-size:clamp(46px,8vw,92px);letter-spacing:-.05em;background:linear-gradient(100deg,#0a84ff,#bf5af2,#ff375f,#0a84ff);background-size:300%;-webkit-background-clip:text;color:transparent;animation:shine 7s linear infinite;transition:transform .4s var(--ease)}.hero b:hover{transform:scale(1.14)}
+@keyframes shine{to{background-position:-300%}}
+.bar{height:10px;border-radius:9px;background:var(--tile);overflow:hidden;margin:8px auto;max-width:380px}.bar i{display:block;height:100%;border-radius:9px;transition:width 1s var(--ease),background .5s}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}.tile{padding:14px;text-align:left}.tile b{display:block;font-size:22px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--tile);border-radius:16px;margin-bottom:12px}.seg button{flex:1;padding:7px;border-radius:12px;transition:.35s var(--ease)}.seg .on{background:var(--edge);box-shadow:0 3px 12px #0002;font-weight:700}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}nav button{font-size:28px;padding:0 14px}
+.grid{display:grid;grid-template-columns:30px repeat(7,1fr);gap:6px;align-items:center;text-align:center}.grid small{color:var(--mute);cursor:default}
+.d{height:clamp(30px,5.2vh,56px);border-radius:12px}.d.glow:hover{transform:scale(1.22);font-size:19px}.has{color:#ff3b30;font-weight:700;background:#ff3b3022}.sel{border-color:#ff3b30!important;box-shadow:0 0 18px #ff3b3070}
+.wk{display:flex;gap:3px;align-items:flex-end;height:80px;margin-top:6px}.wk span{flex:1;min-height:3px;border-radius:4px;background:var(--tile);transition:transform .2s}.wk span:hover{transform:scaleY(1.15);filter:brightness(1.4)}
+.ses{display:flex;justify-content:space-between;padding:10px 14px;margin-top:8px}
+label{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;margin-bottom:8px}input{width:90px;padding:6px 10px;border-radius:10px;border:1px solid var(--edge);background:var(--tile)}
+#pills{position:fixed;bottom:100px;left:50%;translate:-50%;display:flex;gap:14px}#pills button{width:42px;height:12px;border-radius:9px;background:var(--mute);opacity:.3;transition:.5s var(--ease)}#pills .on{width:74px;opacity:.9;background:#0a84ff}
+#dock{position:fixed;bottom:20px;left:50%;translate:-50%;display:flex;gap:14px;padding:8px 22px;border-radius:40px;z-index:4}
+#dock button,#theme button{width:50px;height:50px;border-radius:50%;font-size:22px;position:relative;z-index:1;transition:transform .35s var(--ease)}#dock button:hover,#theme button:hover{transform:translateY(-9px) scale(1.25)}
+#blob{position:absolute;left:22px;top:8px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#0a84ff,#bf5af2);box-shadow:0 0 22px #0a84ff90;transition:transform .6s var(--ease)}
+#theme{position:fixed;right:26px;bottom:22px;padding:8px 22px;border-radius:40px;z-index:4}
+@media(max-width:700px){.card{width:86vw;margin-left:-43vw}#theme{top:8px;right:8px;bottom:auto;padding:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<i></i><i></i><i></i>
+<button id="full" class="glass">Ampliar</button>
+<main id="stage">
+<section class="card glass"><div><h2>Ajustes</h2><div id="sets"></div><button id="csv" class="glow tile">⬇️ Descargar para Excel</button></div></section>
+<section class="card glass"><div id="today"></div></section>
+<section class="card glass"><div><div class="seg" id="seg"></div><div id="cal"></div><div id="detail"></div></div></section>
+</main>
+<div id="pills"></div>
+<div id="dock" class="glass"><span id="blob"></span><button aria-label="Ajustes">⚙️</button><button aria-label="Hoy">⚡</button><button aria-label="Calendario">📅</button></div>
+<div id="theme" class="glass"><button aria-label="Cambiar entre claro y oscuro">🌓</button></div>
+<script>
+const $=id=>document.getElementById(id),cards=[...document.querySelectorAll('.card')],names=['Ajustes','Hoy','Calendario'];
+let D,tab=1,mode='Mes',view=new Date(),sel,shown=0;
+const two=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
+const week=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return [Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7),t.getUTCFullYear()]};
+const pick=f=>D.sesiones.filter(s=>f(new Date(s.ini))),sum=a=>a.reduce((t,s)=>t+s.kwh,0),on=k=>pick(d=>key(d)===k);
+const num=(n,d)=>n.toFixed(d).replace('.',',');
+const money=e=>e<1?num(e*100,1)+' cént.':num(e,2)+' €',eur=k=>money(k*D.cfg.precio),kwh=k=>k<1?Math.round(k*1000)+' Wh':num(k,2)+' kWh';
+const hm=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const set=(el,h)=>{if(el.h!==h)el.innerHTML=el.h=h};
+const tile=(t,v,s='',attr='',cls='')=>`<button class="glow tile ${cls}" ${attr}><span class="mute">${t}</span><b>${v}</b><span class="mute">${s}</span></button>`;
+const list=a=>a.slice().reverse().map(s=>`<div class="ses glow"><span>${hm(s.ini)} a ${hm(s.fin)}${s.cont?' (sigue de ayer)':''}</span><b>${eur(s.kwh)} <span class="mute">${kwh(s.kwh)}</span></b></div>`).join('')||'<p class="mute">Sin registros.</p>';
+
+function go(i){
+  tab=(i+3)%3;
+  cards.forEach((c,j)=>{c.dataset.p=(j-tab+4)%3-1;c.firstElementChild.inert=j!==tab});
+  $('blob').style.transform=`translateX(${tab*64}px)`;
+  set($('pills'),names.map((n,j)=>`<button aria-label="${n}" class="${j===tab?'on':''}" data-go="${j}"></button>`).join(''));
+}
+function today(){
+  const n=new Date(),a=on(key(n)),e=sum(a)*D.cfg.precio,[w,y]=week(n),p=D.power;
+  const month=pick(d=>d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()),days=new Set(month.map(s=>key(new Date(s.ini)))).size||1;
+  const pct=D.cfg.meta?e/D.cfg.meta*100:0;
+  if(!$('money'))$('today').innerHTML='<div class="hero"><span class="mute">Hoy llevas</span><br><b id="money"></b><div class="mute" id="sub"></div><div class="bar"><i id="meta"></i></div><div class="mute" id="mt"></div></div><div id="live"></div><div id="tot"></div><div id="tl"></div>';
+  const from=shown,t0=performance.now();shown=e;
+  const step=t=>{const k=Math.min(1,(t-t0)/800);$('money').textContent=money(from+(e-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+  $('sub').textContent=`${kwh(sum(a))}, ${a.filter(s=>!s.cont).length} encendidos`;
+  $('meta').style.cssText=`width:${Math.min(100,pct)}%;background:${pct<70?'#30d158':pct<100?'#ff9f0a':'#ff453a'}`;
+  $('mt').textContent=D.cfg.meta?`${Math.round(pct)} % de tu meta diaria`:'';
+  set($('live'),`<div class="row">${tile('Ahora',p.total+' W',p.real?'con sensores':'estimado')}${tile('Procesador',p.cpu+' W')}${tile('Gráfica',p.gpu+' W')}</div>`);
+  set($('tot'),`<div class="row">${tile('Semana '+w,eur(sum(pick(d=>{const x=week(d);return x[0]===w&&x[1]===y}))))}${tile('Este mes',eur(sum(month)))}${tile('Previsión del mes',eur(sum(month)/days*new Date(n.getFullYear(),n.getMonth()+1,0).getDate()))}${tile('Este año',eur(sum(pick(d=>d.getFullYear()===n.getFullYear()))))}</div>`);
+  set($('tl'),list(a));
+}
+function calendar(){
+  const y=view.getFullYear(),m=view.getMonth(),[w,wy]=week(view);
+  set($('seg'),['Semana','Mes','Meses','Años'].map(x=>`<button class="${x===mode?'on':''}" data-mode="${x}">${x}</button>`).join(''));
+  const title={Semana:`Semana ${w} de ${wy}`,Mes:view.toLocaleDateString('es-ES',{month:'long',year:'numeric'}),Meses:y,'Años':'Todos los años'}[mode];
+  let h=`<nav><button data-move="-1" aria-label="Anterior">‹</button>${title}<button data-move="1" aria-label="Siguiente">›</button></nav>`;
+  const day=(d,label)=>`<button class="glow d ${on(key(d)).length?'has':''} ${key(d)===sel?'sel':''}" data-day="${key(d)}" title="${eur(sum(on(key(d))))}">${label}</button>`;
+  if(mode==='Mes'){
+    const d=new Date(y,m,1);d.setDate(1-(d.getDay()+6)%7);h+='<div class="grid"><small>S</small>'+[...'LMXJVSD'].map(x=>`<small>${x}</small>`).join('');
+    do{h+=`<small data-week="${key(d)}">${week(d)[0]}</small>`;for(let i=0;i<7;i++){h+=d.getMonth()===m?day(d,d.getDate()):'<span></span>';d.setDate(d.getDate()+1)}}while(d.getMonth()===m);
+    h+='</div>';
+  }else if(mode==='Semana'){
+    const d=new Date(y,m,view.getDate()-(view.getDay()+6)%7);h+='<div class="row">';
+    for(let i=0;i<7;i++){const a=on(key(d));h+=tile(d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'}),eur(sum(a)),kwh(sum(a)),`data-day="${key(d)}"`,key(d)===sel?'sel':'');d.setDate(d.getDate()+1)}
+    const all=Array.from({length:week(new Date(wy,11,28))[0]},(_,i)=>sum(pick(x=>{const k=week(x);return k[1]===wy&&k[0]===i+1}))),max=Math.max(...all,.001);
+    h+='</div><span class="mute">Las semanas del año</span><div class="wk">'+all.map((v,i)=>`<span title="Semana ${i+1}: ${eur(v)}" style="height:${v/max*100}%${v?';background:linear-gradient(#bf5af2,#0a84ff)':''}"></span>`).join('')+'</div>';
+  }else{
+    const items=mode==='Meses'?[...Array(12)].map((_,i)=>[new Date(y,i).toLocaleDateString('es-ES',{month:'long'}),pick(d=>d.getFullYear()===y&&d.getMonth()===i),`data-month="${y}-${i}"`])
+      :[...new Set([new Date().getFullYear(),...D.sesiones.map(s=>new Date(s.ini).getFullYear())])].sort().map(v=>[v,pick(d=>d.getFullYear()===v),`data-year="${v}"`]);
+    h+='<div class="row">'+items.map(([t,a,x])=>tile(t,eur(sum(a)),kwh(sum(a)),x,a.length?'has':'')).join('')+'</div>';
+  }
+  set($('cal'),h);
+  const a=on(sel);
+  set($('detail'),mode==='Mes'||mode==='Semana'?`<h2 style="margin-top:16px">${new Date(sel+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}: ${eur(sum(a))}</h2><p class="mute">${kwh(sum(a))}, ${a.filter(s=>!s.cont).length} encendidos</p>${list(a)}`:'');
+}
+function settings(){
+  if(!$('precio'))$('sets').innerHTML=[['precio','Precio del kWh (€)',.001],['meta','Meta diaria (€)',.05],['base','Resto del PC (W)',1],['monitor','Monitor (W)',1]].map(([id,t,s])=>`<label class="glow">${t}<input id="${id}" type="number" min="0" step="${s}"></label>`).join('');
+  for(const id in D.cfg)if($(id)&&document.activeElement!==$(id))$(id).value=D.cfg[id];
+}
+const render=()=>{today();calendar();settings()};
+async function load(){
+  try{D=await(await fetch('/api')).json()}catch(e){$('full').textContent='Vatio no está en marcha';return}
+  sel=sel||key(new Date());render();
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.card'),b=e.target.closest('[data-go],[data-mode],[data-move],[data-day],[data-week],[data-month],[data-year]');
+  if(c&&c.dataset.p!=='0')return go(cards.indexOf(c));
+  if(!b||!D)return;const x=b.dataset;
+  if(x.go)go(+x.go);
+  if(x.mode)mode=x.mode;
+  if(x.day){sel=x.day;view=new Date(sel+'T12:00')}
+  if(x.week){view=new Date(x.week+'T12:00');mode='Semana'}
+  if(x.month){const [y,m]=x.month.split('-');view=new Date(+y,+m,1);mode='Mes'}
+  if(x.year){view=new Date(+x.year,0,1);mode='Meses'}
+  if(x.move){const k=+x.move,y=view.getFullYear(),m=view.getMonth(),d=view.getDate();view=mode==='Semana'?new Date(y,m,d+7*k):mode==='Mes'?new Date(y,m+k,1):new Date(y+k,m,1)}
+  calendar();
+});
+[...$('dock').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>go(i));
+$('full').onclick=()=>{$('full').textContent=document.body.classList.toggle('full')?'Reducir':'Ampliar'};
+const theme=d=>document.documentElement.classList.toggle('dark',d);
+theme(localStorage.tema?localStorage.tema==='d':matchMedia('(prefers-color-scheme:dark)').matches);
+$('theme').onclick=()=>{const d=!document.documentElement.classList.contains('dark');theme(d);localStorage.tema=d?'d':'l'};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(tab-1);if(e.key==='ArrowRight')go(tab+1);if(e.key==='Escape'&&document.body.classList.contains('full'))$('full').click()});
+let x0=null;$('stage').onpointerdown=e=>x0=e.clientX;$('stage').onpointerup=e=>{const d=e.clientX-x0;if(x0!==null&&Math.abs(d)>90)go(tab-Math.sign(d));x0=null};
+$('sets').onchange=async e=>{await fetch('/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({[e.target.id]:+e.target.value})});load()};
+$('csv').onclick=()=>{if(!D)return;const rows=['Fecha;Inicio;Fin;kWh;Euros',...D.sesiones.map(s=>[key(new Date(s.ini)),hm(s.ini),hm(s.fin),num(s.kwh,4),num(s.kwh*D.cfg.precio,4)].join(';'))];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}));a.download='vatio.csv';a.click()};
+go(1);load();setInterval(()=>{if(!document.hidden)load()},5000);
+</script></html>

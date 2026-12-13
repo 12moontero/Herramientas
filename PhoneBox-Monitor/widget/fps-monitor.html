@@ -1,0 +1,168 @@
+<!-- PhoneBox Monitor: FPS de cualquier programa + GPU/CPU. Widget "Custom HTML".
+     FPS: push "pcmon" (recopilador). GPU/CPU/RAM: phonebox.data.state.pc (los mide PhoneBox). -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;color:#eef2f6;font-family:system-ui,Segoe UI,Roboto,sans-serif}
+body{padding:10px 14px;container-type:size;font-variant-numeric:tabular-nums}
+.root{height:100%;display:grid;grid-template-columns:27% 1fr 27%;gap:16px;min-height:0}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.lbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#8a94a3}
+.acc{color:#a78bfa}
+.name{font-size:clamp(15px,6cqh,24px);font-weight:700;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;background:#232a3a;color:#c4cad4;font-weight:600;margin-right:6px}
+.timer{font-size:clamp(22px,11cqh,40px);font-weight:700;line-height:1}
+.sub{font-size:12px;color:#8a94a3}
+.fpsbox{display:flex;align-items:baseline;gap:10px;line-height:.9}
+.fps{font-size:clamp(48px,32cqh,130px);font-weight:800;letter-spacing:-.03em}
+.fpsu{font-size:clamp(14px,5cqh,20px);color:#8a94a3;font-weight:700}
+.good{color:#4ade80}.mid{color:#fbbf24}.bad{color:#f87171}.dim{color:#8a94a3}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.k{background:#151a26;border-radius:8px;padding:6px 8px;min-width:0}
+.k .v{font-size:clamp(14px,7cqh,24px);font-weight:700;white-space:nowrap}
+.k .l{font-size:10px;color:#8a94a3;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.chart{flex:1;min-height:40px;position:relative}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.meter{display:grid;grid-template-columns:3.4em 1fr auto;align-items:center;gap:8px;font-size:12.5px}
+.meter span:first-child{color:#8a94a3;font-weight:600}
+.bar{height:7px;border-radius:9px;background:#232a3a;overflow:hidden}
+.bar i{display:block;height:100%;width:calc(var(--v,0)*100%);background:var(--c,#a78bfa);border-radius:9px;transition:width .6s}
+.meter b{font-weight:600;white-space:nowrap;min-width:4.4em;text-align:right}
+.sep{height:1px;background:#232a3a;margin:2px 0}
+.apps{display:flex;flex-direction:column;gap:6px;overflow:hidden;min-height:0}
+.app{background:#151a26;border:1px solid #232a3a;border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
+.app span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app span:last-child{color:#a78bfa;white-space:nowrap}
+.idle{white-space:pre-line;display:grid;place-items:center;text-align:center;flex:1;color:#8a94a3;font-size:13px;padding:8px}
+.warn{color:#fbbf24}
+/* Vertical (movil de pie): una sola columna */
+@container (max-aspect-ratio: 1/1){
+  .root{grid-template-columns:1fr;grid-auto-rows:min-content;overflow:auto}
+  .fps{font-size:clamp(56px,14cqw,110px)}
+  .chart{min-height:90px;flex:none;height:110px}
+}
+</style>
+<div class="root" id="root"></div>
+<script>
+(function () {
+  var P = null, S = null, lastT = 0, lastArrive = 0;
+  var root = document.getElementById('root');
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function clean(n) { return String(n || '').replace(/\.exe$/i, ''); }
+  function fpsCls(f) { return f >= 60 ? 'good' : f >= 30 ? 'mid' : 'bad'; }
+  function pct(v) { return v == null ? '—' : Math.round(v) + '%'; }
+  function hms(sec) {
+    sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  function meter(label, val, max, text, color) {
+    var m = el('div', 'meter'), b = el('div', 'bar'), i = el('i');
+    var f = (val == null || !max) ? 0 : Math.max(0, Math.min(1, val / max));
+    i.style.setProperty('--v', f);
+    if (color) i.style.setProperty('--c', color);
+    b.append(i);
+    m.append(el('span', null, label), b, el('b', null, val == null ? '—' : text));
+    return m;
+  }
+  function tempColor(t) { return t >= 85 ? '#f87171' : t >= 75 ? '#fbbf24' : '#4ade80'; }
+
+  var draws = [];
+  function chart(hist, avg, mx) {
+    var box = el('div', 'chart'), cv = el('canvas'); box.append(cv);
+    draws.push(function () {
+      var r = box.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+      if (!r.width || !r.height) return;
+      cv.width = r.width * d; cv.height = r.height * d;
+      var g = cv.getContext('2d'); g.scale(d, d);
+      var W = r.width, H = r.height, top = Math.max(60, mx * 1.15), n = hist.length;
+      if (n < 2) return;
+      function X(i) { return i / (n - 1) * W; }
+      function Y(v) { return H - 2 - v / top * (H - 6); }
+      g.strokeStyle = '#232a3a'; g.lineWidth = 1; g.font = '10px system-ui'; g.fillStyle = '#6b7488';
+      [30, 60, 120, 240].forEach(function (v) { if (v < top) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.fillText(v, 2, Y(v) - 2); } });
+      g.beginPath(); g.moveTo(X(0), H); hist.forEach(function (v, i) { g.lineTo(X(i), Y(v)); }); g.lineTo(X(n - 1), H); g.closePath();
+      g.fillStyle = 'rgba(167,139,250,.18)'; g.fill();
+      g.beginPath(); hist.forEach(function (v, i) { i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); });
+      g.strokeStyle = '#a78bfa'; g.lineWidth = 1.8; g.stroke();
+      if (avg) { g.setLineDash([4, 4]); g.strokeStyle = '#4ade80'; g.beginPath(); g.moveTo(0, Y(avg)); g.lineTo(W, Y(avg)); g.stroke(); g.setLineDash([]); }
+    });
+    return box;
+  }
+
+  function sysCol() {
+    var pc = S && S.pc || {}, gpu = pc.gpu || (pc.gpus || [])[0] || {}, c = el('div', 'col');
+    var g = el('div', 'col');
+    g.append(el('div', 'lbl', 'GPU' + (gpu.name ? ' · ' + gpu.name.replace(/NVIDIA |GeForce |AMD |Radeon |Laptop GPU/g, '').trim() : '')));
+    g.append(meter('Uso', gpu.util, 100, pct(gpu.util)));
+    g.append(meter('Temp', gpu.temp, gpu.tempMax || 95, Math.round(gpu.temp) + ' °C', gpu.temp != null ? tempColor(gpu.temp) : null));
+    if (gpu.vramTotal) g.append(meter('VRAM', gpu.vramUsed, gpu.vramTotal, (+gpu.vramUsed).toFixed(1) + '/' + Math.round(gpu.vramTotal) + ' GB'));
+    if (gpu.power != null) g.append(meter('Pot.', gpu.power, gpu.powerLimit || 300, Math.round(gpu.power) + ' W', '#fbbf24'));
+    var p = el('div', 'col');
+    p.append(el('div', 'lbl', 'CPU' + (pc.cpuName ? ' · ' + String(pc.cpuName).replace(/\(R\)|\(TM\)|AMD |Intel |Core |Processor|\d+-Core/g, '').replace(/\s+/g, ' ').trim() : '')));
+    p.append(meter('Uso', pc.cpu, 100, pct(pc.cpu)));
+    p.append(meter('Temp', pc.cpuTemp, 100, Math.round(pc.cpuTemp) + ' °C', pc.cpuTemp != null ? tempColor(pc.cpuTemp) : null));
+    if (pc.cpuTemp == null) p.append(el('div', 'sub warn', 'Temp. CPU: instala LibreHardwareMonitor (ver README)'));
+    if (pc.cpuPower != null) p.append(meter('Pot.', pc.cpuPower, 200, Math.round(pc.cpuPower) + ' W', '#fbbf24'));
+    p.append(meter('RAM', pc.ramUsedGb, pc.ramTotalGb || 1, (+pc.ramUsedGb).toFixed(1) + '/' + Math.round(pc.ramTotalGb) + ' GB', '#fbbf24'));
+    c.append(g, el('div', 'sep'), p);
+    return c;
+  }
+
+  function render() {
+    var d = P, stale = !d || (performance.now() - lastArrive > 6000);
+    var left = el('div', 'col'), mid = el('div', 'col');
+    draws = [];
+    if (stale) {
+      left.append(el('div', 'lbl acc', 'SIN SEÑAL'));
+      mid.append(el('div', 'idle', 'No llegan FPS del PC.\nEl recopilador no está en marcha (tarea "PhoneBoxMonitor").'));
+    } else if (!d.on) {
+      left.append(el('div', 'lbl acc', 'AHORA'), el('div', 'name', 'Sin actividad gráfica'));
+      mid.append(el('div', 'idle', 'PresentMon todavía no manda frames (¿ejecutado como administrador?).'));
+    } else if (d.idle) {
+      left.append(el('div', 'lbl acc', 'ESCRITORIO EN REPOSO'), el('div', 'name', 'Nada se está dibujando'));
+      var fb0 = el('div', 'fpsbox'); fb0.append(el('div', 'fps dim', d.hz ? String(d.hz) : '—'), el('div', 'fpsu', 'Hz'));
+      mid.append(el('div', 'lbl', 'FRECUENCIA DEL MONITOR'), fb0, el('div', 'sub', 'En cuanto un programa dibuje, verás sus FPS reales.'));
+    } else {
+      var f = d.fps || 0;
+      left.append(el('div', 'lbl acc', d.desktop ? 'ESCRITORIO' : 'EN PRIMER PLANO / MÁS FPS'));
+      left.append(el('div', 'name', clean(d.app)));
+      var tags = el('div'); tags.append(el('span', 'tag', d.desktop ? 'DWM' : 'DXGI/Vulkan'));
+      left.append(tags, el('div', 'lbl', 'Sesión'), el('div', 'timer', hms(Date.now() / 1000 - (d.since || Date.now() / 1000))));
+      if (d.apps && d.apps.length) {
+        var a = el('div', 'apps'); a.append(el('div', 'lbl', 'Otros programas'));
+        d.apps.slice(0, 5).forEach(function (x) { var r = el('div', 'app'); r.append(el('span', null, clean(x.n)), el('span', null, x.fps + ' FPS')); a.append(r); });
+        left.append(a);
+      }
+      var fb = el('div', 'fpsbox'); fb.append(el('div', 'fps ' + fpsCls(f), String(f)), el('div', 'fpsu', 'FPS'), el('div', 'sub', (d.ft || 0) + ' ms'));
+      var k = el('div', 'kpis');
+      [['1% low', d.low1, fpsCls(d.low1)], ['0.1% low', d.low01, fpsCls(d.low01)], ['media', d.avg, 'good'], ['máx', d.max, '']].forEach(function (x) {
+        var kk = el('div', 'k'); kk.append(el('div', 'v ' + x[2], x[1] || '—'), el('div', 'l', x[0])); k.append(kk);
+      });
+      mid.append(el('div', 'lbl', 'AHORA'), fb, k, el('div', 'lbl', 'FPS · últimos 2 min'), chart(d.hist || [], d.avg, d.max || 60));
+    }
+    root.replaceChildren(left, mid, sysCol());
+    draws.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+  var queued = false;
+  function sched() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; render(); }); }
+
+  // El valor puede llegar como objeto o como texto JSON, directo o dentro de {value}/{data}
+  function unwrap(v) {
+    for (var i = 0; i < 3 && v != null; i++) {
+      if (typeof v === 'string') { try { v = JSON.parse(v); continue; } catch (e) { return null; } }
+      if (typeof v === 'object' && v.on === undefined && v.t === undefined) { v = v.data !== undefined ? v.data : v.value; continue; }
+      break;
+    }
+    return v && typeof v === 'object' ? v : null;
+  }
+  phonebox.on('push', function (all) {
+    var v = unwrap(all && all.pcmon);
+    if (v && v.t !== lastT) { lastT = v.t; lastArrive = performance.now(); P = v; }
+    else if (!v) P = null;
+    sched();
+  });
+  phonebox.on('state', function (s) { S = s; sched(); });
+  addEventListener('resize', sched);
+  setInterval(sched, 1000);
+  render();
+})();
+</script>
